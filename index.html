@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>吃飯隊長</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="吃飯隊長">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F4EFE7">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500&display=swap">
+<style>
+  html, body { margin: 0; height: 100%; background: #F4EFE7; color: #2E2926; }
+  body { font: 16px/1.6 'Noto Sans TC', system-ui, sans-serif; }
+  #app { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+  .setup { max-width: 420px; margin: 0 auto; padding: 48px 22px; text-align: center; }
+  .setup img { width: 140px; height: 140px; border-radius: 32px; }
+  .setup h1 { font-family: 'Huninn', 'Noto Sans TC', sans-serif; font-weight: 400; font-size: 32px; margin: 12px 0 6px; }
+  .setup p { color: #857669; margin: 0 0 18px; }
+  .setup input { width: 100%; height: 52px; padding: 0 14px; font-size: 16px; border: 1.5px solid #E3D9CC; border-radius: 14px; background: #FBF8F3; box-sizing: border-box; }
+  .setup button { width: 100%; height: 52px; margin-top: 12px; border: 0; border-radius: 999px; background: #2E2926; color: #F4EFE7; font-size: 16px; font-weight: 500; cursor: pointer; }
+  .err { color: #A2554C; font-size: 14px; min-height: 1.4em; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="setup" id="setup" hidden>
+  <img src="apple-touch-icon.png" alt="">
+  <h1>吃飯隊長</h1>
+  <p>第一次使用，請貼上 Apps Script 網頁應用程式的網址</p>
+  <form id="form">
+    <input id="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" inputmode="url">
+    <button type="submit">開始使用</button>
+    <div class="err" id="err" role="alert"></div>
+  </form>
+</div>
+<script>
+{
+  // 部署 ID 不寫在這份公開的檔案裡：它放在網址 # 後面，或存在這支手機上
+  const KEY = 'libao-app-id';
+  const pick = s => {
+    s = String(s || '').trim();
+    const m = s.match(/\/macros\/s\/([\w-]{20,})\//);
+    if (m) return m[1];
+    return /^[\w-]{20,}$/.test(s) ? s : null;
+  };
+  const save = id => { try { localStorage.setItem(KEY, id); } catch (e) {} };
+  const load = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
+
+  const open = id => {
+    if (location.hash.slice(1) !== id) history.replaceState(null, '', '#' + id);
+    const f = document.createElement('iframe');
+    f.id = 'app';
+    f.title = '吃飯隊長';
+    f.src = 'https://script.google.com/macros/s/' + id + '/exec';
+    document.body.append(f);
+  };
+
+  const id = pick(decodeURIComponent(location.hash.slice(1))) || pick(load());
+  if (id) { save(id); open(id); }
+  else {
+    document.getElementById('setup').hidden = false;
+    document.getElementById('form').addEventListener('submit', e => {
+      e.preventDefault();
+      const v = pick(document.getElementById('url').value);
+      if (!v) { document.getElementById('err').textContent = '這個網址看起來不對，請貼上以 /exec 結尾的網址'; return; }
+      save(v);
+      document.getElementById('setup').remove();
+      open(v);
+    });
+  }
+}
+</script>
+</body>
+</html>
